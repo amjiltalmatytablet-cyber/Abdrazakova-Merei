@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="kk" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CinemaPortal | Premium Streaming</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { primary: '#E50914' } } }
+        }
+    </script>
+    <style>
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .animate-slide-up { animation: slideUp 0.4s ease-out; }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+    <div id="authScreen" class="fixed inset-0 z-[100] bg-gray-900 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-md text-center">
+            <h1 class="text-4xl font-bold text-primary mb-2">CinemaPortal</h1>
+            <p class="text-gray-500 mb-6">Жалғастыру үшін есіміңізді енгізіңіз</p>
+            <input type="text" id="usernameInput" placeholder="Атыңыз" class="w-full p-4 rounded-xl border dark:bg-gray-700 dark:border-gray-600 mb-4 outline-none focus:ring-2 focus:ring-primary text-center">
+            <button onclick="login()" class="w-full bg-primary text-white font-bold py-4 rounded-xl hover:bg-red-700 transition transform hover:scale-105">Кіру</button>
+        </div>
+    </div>
+
+    <nav class="sticky top-0 z-50 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <a href="#" class="text-2xl font-black text-primary uppercase italic">Cinema</a>
+                <span id="userNameDisplay" class="hidden md:block text-sm font-medium border-l pl-4 border-gray-600"></span>
+            </div>
+            <div class="flex items-center gap-3">
+                <input type="text" id="searchInput" placeholder="Іздеу..." class="hidden sm:block bg-gray-100 dark:bg-gray-800 rounded-full px-4 py-2 text-sm focus:ring-2 focus:ring-primary outline-none">
+                <button onclick="toggleCart()" class="relative p-2 hover:bg-gray-200 dark:hover:bg-gray-800 rounded-full transition">
+                    <i class="fas fa-shopping-basket"></i>
+                    <span id="cartCount" class="absolute -top-1 -right-1 bg-primary text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold">0</span>
+                </button>
+                <button id="themeToggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition">
+                    <i class="fas fa-moon dark:hidden"></i>
+                    <i class="fas fa-sun hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="container mx-auto px-4 py-6 overflow-x-auto">
+        <div id="filterContainer" class="flex gap-2 min-w-max">
+            <button class="filter-btn active px-6 py-2 rounded-full bg-primary text-white" data-category="all">Барлығы</button>
+            <button class="filter-btn px-6 py-2 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200" data-category="Action">Экшн</button>
+            <button class="filter-btn px-6 py-2 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200" data-category="Sci-Fi">Фантастика</button>
+            <button class="filter-btn px-6 py-2 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200" data-category="Drama">Драма</button>
+            <button class="filter-btn px-6 py-2 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200" data-category="Animation">Мультфильм</button>
+        </div>
+    </section>
+
+    <main class="container mx-auto px-4 py-8">
+        <div id="movieGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-6"></div>
+    </main>
+
+    <div id="cartPanel" class="fixed right-0 top-0 h-full w-full max-w-sm bg-white dark:bg-gray-800 z-[70] shadow-2xl transform translate-x-full transition-transform duration-300">
+        <div class="p-6 flex flex-col h-full">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold italic">Себет</h2>
+                <button onclick="toggleCart()" class="text-2xl">&times;</button>
+            </div>
+            <div id="cartItems" class="flex-1 overflow-y-auto space-y-4"></div>
+            <div class="border-t pt-6 mt-6">
+                <div class="flex justify-between text-xl font-bold mb-4">
+                    <span>Барлығы:</span>
+                    <span id="cartTotal">0 ₸</span>
+                </div>
+                <button onclick="openCheckout()" class="w-full bg-primary text-white py-4 rounded-xl font-bold hover:brightness-110 transition">Төлемге өту</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="movieModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl max-w-4xl w-full overflow-hidden relative shadow-2xl">
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-10 bg-black/50 text-white w-10 h-10 rounded-full">&times;</button>
+            <div id="modalContent" class="flex flex-col md:flex-row"></div>
+        </div>
+    </div>
+
+    <div id="checkoutModal" class="fixed inset-0 z-[80] hidden flex items-center justify-center p-4 bg-gray-900/95">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl max-w-lg w-full p-8 relative animate-slide-up">
+            <h2 class="text-2xl font-bold mb-6">Төлемді растау</h2>
+            <div class="space-y-4 mb-6" id="checkoutList"></div>
+            <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-xl mb-6">
+                <input type="text" placeholder="Карта нөмірі" class="w-full bg-transparent outline-none mb-2">
+                <div class="flex gap-4 border-t pt-2 border-gray-500">
+                    <input type="text" placeholder="ММ/ЖЖ" class="w-1/2 bg-transparent outline-none">
+                    <input type="password" placeholder="CVV" class="w-1/2 bg-transparent outline-none">
+                </div>
+            </div>
+            <button onclick="confirmPayment()" id="payBtn" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold">Сатып алу</button>
+            <button onclick="closeCheckout()" class="w-full mt-2 text-gray-500 text-sm">Болдырмау</button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-8 py-4 rounded-full shadow-2xl opacity-0 transition-all pointer-events-none z-[200]"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
